@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>WhatsApp API Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>WhatsApp API</h1>
+    <button id="logoutBtn" class="secondary" hidden>Log out</button>
+  </header>
+
+  <main>
+    <!-- Login -->
+    <section id="loginView" hidden>
+      <form id="loginForm" class="card narrow">
+        <h2>Admin login</h2>
+        <input id="password" type="password" placeholder="Admin password" autocomplete="current-password" required>
+        <button type="submit">Log in</button>
+        <p id="loginError" class="error"></p>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="appView" hidden>
+      <form id="createForm" class="card row">
+        <input id="newName" placeholder="Name, e.g. Dad reports" maxlength="100" required>
+        <input id="newId" placeholder="Id (optional)" maxlength="32">
+        <button type="submit">Add instance</button>
+      </form>
+
+      <div id="keyBox" class="card key" hidden>
+        <strong>API key for <span id="keyId"></span></strong>
+        <p class="muted">Copy it now. It is not stored and cannot be shown again.</p>
+        <code id="keyValue"></code>
+        <div class="row">
+          <button id="copyKey">Copy</button>
+          <button id="hideKey" class="secondary">I saved it</button>
+        </div>
+      </div>
+
+      <p id="message" class="muted"></p>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

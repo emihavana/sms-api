@@ -1,0 +1,27 @@
+{
+  "name": "whatsapp-sms",
+  "version": "1.0.0",
+  "private": true,
+    "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "create-instance": "node scripts/create-instance.js",
+    "build:css": "tailwindcss -i ./src/client-ui/input.css -o ./src/client-ui/styles.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "latest",
+    "tailwindcss": "latest"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "latest",
+    "dotenv": "latest",
+    "express": "latest",
+    "express-rate-limit": "latest",
+    "mysql2": "latest",
+    "pino": "latest",
+    "qrcode": "latest",
+    "zod": "latest"
+  }
+}
