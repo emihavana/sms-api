@@ -2,12 +2,14 @@ import app from './app.js';
 import { config } from './config/index.js';
 import { logger } from './utils/logger.js';
 import { pool } from './db/pool.js';
+import { initializeDatabase } from './db/initialize.js';
 import { instanceRepository } from './repositories/instance.repository.js';
 import { startInstance, stopAll } from './services/instanceManager.js';
 import { startSignupCleanup } from './services/cleanup.service.js';
 
 // Fail fast if PostgreSQL is unreachable or the password is wrong
 await pool.query('SELECT 1');
+await initializeDatabase();
 
 // Start every saved instance. One at a time, so a server with many numbers
 // doesn't open all WhatsApp connections in the same second.
