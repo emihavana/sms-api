@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#020617">
+  <title>emi-api · Documentation</title>
+  <link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="emi-api documentation home">
+      <span class="brand-mark">EA</span>
+      <span>
+        <strong>emi-api</strong>
+        <small>Documentation</small>
+      </span>
+    </a>
+    <button id="menuButton" class="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
+  </header>
+
+  <aside id="sidebar" class="sidebar">
+    <nav aria-label="Documentation sections">
+      <a href="#overview">Overview</a>
+      <a href="#getting-started">Getting started</a>
+      <a href="#authentication">Authentication</a>
+      <a href="#base-url">Base URL</a>
+      <a href="#phone-format">Phone number format</a>
+      <a href="#endpoints">Endpoints</a>
+      <a href="#errors">Errors</a>
+      <a href="#limits">Limits</a>
+      <a href="#code-examples">Code examples</a>
+      <a href="#best-practices">Best practices</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <section id="overview">
+      <p class="eyebrow">REST API</p>
+      <h1>emi-api documentation</h1>
+      <p>Use a linked WhatsApp instance to check numbers and send text or media through WhatsApp.</p>
+      <div class="quick-links" aria-label="Other pages">
+        <a class="primary-link" href="/app/">Create account or sign in</a>
+        <a href="/docs/">API reference</a>
+        <a href="/health">Health status</a>
+      </div>
+      <div class="notice"><strong>Unofficial method:</strong> this project uses Baileys. WhatsApp can reject messages or ban numbers.</div>
+    </section>
+
+    <section id="getting-started">
+      <h2>Getting started</h2>
+      <ol>
+        <li>Open <a href="/app/">/app/</a> and create an account, or sign in with an existing API key.</li>
+        <li>Save the API key when it is shown. It is the only plain copy supplied by signup.</li>
+        <li>Scan the displayed QR code from WhatsApp under Linked Devices → Link a device.</li>
+        <li>Send requests to <code>/api/v2/</code> using the key in the <code>Authorization</code> header.</li>
+      </ol>
+    </section>
+
+    <section id="authentication">
+      <h2>Authentication</h2>
+      <p>Every endpoint in this section requires a Bearer API key.</p>
+      <div class="code-wrap">
+        <pre><code data-no-origin>Authorization: Bearer wa_YOUR_API_KEY</code></pre>
+        <button class="copy-button" type="button">Copy</button>
+      </div>
+    </section>
+
+    <section id="base-url">
+      <h2>Base URL</h2>
+      <p>The examples use the origin of this server.</p>
+      <div class="code-wrap">
+        <pre><code id="baseUrlExample" data-no-origin>[BASE_URL]</code></pre>
+        <button class="copy-button" type="button">Copy</button>
+      </div>
+      <p>API paths below are appended to <code>/api/v2</code>.</p>
+    </section>
+
+    <section id="phone-format">
+      <h2>Phone number format</h2>
+      <p>Use international format without a leading <code>0</code>, for example <code>254700000000</code>. Digits are extracted from the value; a leading <code>0</code> is rejected. The result must contain 8–15 digits.</p>
+    </section>
+
+    <section id="endpoints">
+      <h2>Endpoints</h2>
+
+      <article class="endpoint" id="get-instance">
+        <h3><span class="method get">GET</span> /instance</h3>
+        <p>Returns connection status and, when connected, the linked phone number.</p>
+        <h4>Request</h4>
+        <p>No request body.</p>
+        <h4>Success response</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{
+  "success": true,
+  "connected": true,
+  "status": "connected",
+  "phone": "254700000000"
+}</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <p><strong>Possible errors:</strong> 401 invalid or missing API key; 404 instance not found.</p>
+      </article>
+
+      <article class="endpoint" id="get-qr">
+        <h3><span class="method get">GET</span> /qr</h3>
+        <p>Returns a QR image data URL while disconnected, or a connected response after linking.</p>
+        <h4>Success response while linking</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{
+  "success": true,
+  "connected": false,
+  "status": "waiting_qr",
+  "qr": "data:image/png;base64,..."
+}</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <h4>Success response while connected</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{
+  "success": true,
+  "connected": true
+}</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <p><code>qr</code> can be <code>null</code> briefly while the socket starts. Poll every few seconds.</p>
+        <p><strong>Possible errors:</strong> 401 invalid or missing API key; 404 instance not found.</p>
+      </article>
+
+      <article class="endpoint" id="post-send-text">
+        <h3><span class="method post">POST</span> /send-text</h3>
+        <p>Sends a text message and returns the WhatsApp message id.</p>
+        <div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Limits</th></tr></thead><tbody>
+          <tr><td><code>to</code></td><td>string</td><td>Yes</td><td>International phone, 8–15 digits</td></tr>
+          <tr><td><code>message</code></td><td>string</td><td>Yes</td><td>1–4096 characters</td></tr>
+        </tbody></table></div>
+        <h4>Example request</h4>
+        <div class="code-wrap"><pre><code data-origin>{ "to": "254700000000", "message": "Hello" }</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <h4>Example success response</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{ "success": true, "id": "3EB0..." }</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <p><strong>Possible errors:</strong> 401 missing or invalid key; 409 instance not connected; 422 invalid request or phone number; 429 rate limit or queue cap; 502 send failed.</p>
+      </article>
+
+      <article class="endpoint" id="post-send-media">
+        <h3><span class="method post">POST</span> /send-media</h3>
+        <p>Sends an image, video, audio, or document. Provide exactly one of <code>url</code> or <code>base64</code>.</p>
+        <div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Limits</th></tr></thead><tbody>
+          <tr><td><code>to</code></td><td>string</td><td>Yes</td><td>International phone, 8–15 digits</td></tr>
+          <tr><td><code>type</code></td><td>string</td><td>Yes</td><td><code>image</code>, <code>video</code>, <code>audio</code>, or <code>document</code></td></tr>
+          <tr><td><code>url</code></td><td>string</td><td>One source</td><td>HTTP or HTTPS; private/internal addresses rejected</td></tr>
+          <tr><td><code>base64</code></td><td>string</td><td>One source</td><td>Plain base64 or a <code>data:...;base64,...</code> URL</td></tr>
+          <tr><td><code>caption</code></td><td>string</td><td>No</td><td>Maximum 1024 characters; image, video, document</td></tr>
+          <tr><td><code>fileName</code></td><td>string</td><td>No</td><td>Maximum 200 characters; document</td></tr>
+          <tr><td><code>mimetype</code></td><td>string</td><td>No</td><td>Maximum 100 characters</td></tr>
+        </tbody></table></div>
+        <h4>URL example</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{
+  "to": "254700000000",
+  "type": "image",
+  "url": "https://example.com/photo.jpg",
+  "caption": "Today's delivery"
+}</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <h4>Base64 example</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{
+  "to": "254700000000",
+  "type": "document",
+  "base64": "JVBERi0xLjQK...",
+  "fileName": "report-december.pdf",
+  "caption": "December report"
+}</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <h4>Success response</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{ "success": true, "id": "3EB0..." }</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <p><strong>Possible errors:</strong> 401 missing or invalid key; 409 instance not connected; 413 JSON or media file too large; 422 invalid source, URL, base64, validation, or phone number; 429 rate limit or queue cap; 502 send failed.</p>
+      </article>
+
+      <article class="endpoint" id="post-check-number">
+        <h3><span class="method post">POST</span> /check-number</h3>
+        <p>Checks whether a phone number is registered on WhatsApp.</p>
+        <div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Limits</th></tr></thead><tbody>
+          <tr><td><code>number</code></td><td>string</td><td>Yes</td><td>International phone, 8–15 digits</td></tr>
+        </tbody></table></div>
+        <h4>Example request</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{ "number": "254700000000" }</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <h4>Success response</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{ "success": true, "number": "254700000000", "exists": true }</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <p><strong>Possible errors:</strong> 401 missing or invalid key; 409 instance not connected; 422 invalid number or missing field; 429 rate limit; 502 check failed.</p>
+      </article>
+
+      <article class="endpoint" id="post-logout">
+        <h3><span class="method post">POST</span> /logout</h3>
+        <p>Unlinks the number and deletes the saved session. The instance restarts so the same key can link a new number.</p>
+        <h4>Success response</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{ "success": true, "message": "Logged out" }</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <p><strong>Possible errors:</strong> 401 missing or invalid key; 404 instance not found.</p>
+      </article>
+
+      <article class="endpoint" id="delete-instance">
+        <h3><span class="method delete">DELETE</span> /instance</h3>
+        <p>Permanently removes the authenticated instance, WhatsApp session, and associated message log.</p>
+        <h4>Success response</h4>
+        <div class="code-wrap"><pre><code data-no-origin>{ "success": true }</code></pre><button class="copy-button" type="button">Copy</button></div>
+        <p><strong>Possible errors:</strong> 401 missing or invalid key; 404 instance not found.</p>
+      </article>
+    </section>
+
+    <section id="errors">
+      <h2>Errors</h2>
+      <p>Errors use the JSON shape <code>{ "error": "message" }</code>.</p>
+      <div class="table-wrap"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
+        <tr><td>400</td><td>Invalid JSON body</td></tr>
+        <tr><td>401</td><td>Missing or invalid API key</td></tr>
+        <tr><td>404</td><td>Unknown route or instance</td></tr>
+        <tr><td>409</td><td>Instance is not connected to WhatsApp</td></tr>
+        <tr><td>413</td><td>Payload or media file too large</td></tr>
+        <tr><td>422</td><td>Validation failed</td></tr>
+        <tr><td>429</td><td>Too many requests or too many queued sends</td></tr>
+        <tr><td>502</td><td>WhatsApp send or number-check failed</td></tr>
+        <tr><td>500</td><td>Unexpected server error</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="limits">
+      <h2>Limits</h2>
+      <div class="table-wrap"><table><thead><tr><th>Limit</th><th>Default</th></tr></thead><tbody>
+        <tr><td>Send rate window</td><td>60000 ms (60 seconds)</td></tr>
+        <tr><td>Send requests per instance per window</td><td>30</td></tr>
+        <tr><td>Delay between sends</td><td>Random 2000–6000 ms</td></tr>
+        <tr><td>Waiting/running send queue per instance</td><td>20</td></tr>
+        <tr><td>General JSON body</td><td>100 KB</td></tr>
+        <tr><td><code>/send-media</code> JSON body</td><td>25 MB</td></tr>
+        <tr><td>Media file</td><td>16 MB</td></tr>
+        <tr><td>Text message</td><td>4096 characters</td></tr>
+        <tr><td>Media caption</td><td>1024 characters</td></tr>
+      </tbody></table></div>
+      <p>Send route limits and send delays come from server configuration. The values shown here are the default values.</p>
+    </section>
+
+    <section id="code-examples">
+      <h2>Code examples</h2>
+      <div class="tabs" role="tablist" aria-label="Code language">
+        <button type="button" role="tab" aria-selected="true" data-tab="curl">curl</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="javascript">JavaScript fetch</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="php">PHP/Laravel</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="python">Python requests</button>
+      </div>
+      <div class="code-wrap"><pre><code id="exampleCurl" data-no-origin>curl -X POST "[BASE_URL]/api/v2/send-text" \
+  -H "Authorization: Bearer wa_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"254700000000","message":"Hello"}'</code></pre><button class="copy-button" type="button">Copy</button></div>
+      <div class="code-wrap" hidden><pre><code id="exampleJavascript" data-no-origin>const response = await fetch("[BASE_URL]/api/v2/send-text", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer wa_YOUR_API_KEY",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    to: "254700000000",
+    message: "Hello"
+  })
+});
+
+const data = await response.json();</code></pre><button class="copy-button" type="button">Copy</button></div>
+      <div class="code-wrap" hidden><pre><code id="examplePhp" data-no-origin>use Illuminate\Support\Facades\Http;
+
+$response = Http::withToken('wa_YOUR_API_KEY')
+    ->post('[BASE_URL]/api/v2/send-text', [
+        'to' => '254700000000',
+        'message' => 'Hello',
+    ]);</code></pre><button class="copy-button" type="button">Copy</button></div>
+      <div class="code-wrap" hidden><pre><code id="examplePython" data-no-origin>import requests
+
+response = requests.post(
+    "[BASE_URL]/api/v2/send-text",
+    headers={"Authorization": "Bearer wa_YOUR_API_KEY"},
+    json={"to": "254700000000", "message": "Hello"},
+)
+
+data = response.json()</code></pre><button class="copy-button" type="button">Copy</button></div>
+    </section>
+
+    <section id="best-practices">
+      <h2>Best practices</h2>
+      <ul>
+        <li>Queue sends and allow time between them. The server already applies a per-instance queue and send delay.</li>
+        <li>Keep the API key on your server. Never expose it in frontend JavaScript or browser source.</li>
+        <li>If a key leaks, replace it rather than continuing to use it.</li>
+        <li>Only message people who expect it. Many messages in quick succession can resemble spam.</li>
+        <li>Use a spare or dedicated number. The unofficial integration can break or be banned.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

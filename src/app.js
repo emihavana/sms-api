@@ -33,6 +33,19 @@ app.get('/health', (req, res) => {
 app.use('/api/v2', v2Routes);
 app.use('/api/signup', signupRoutes);
 
+const docsDirectory = fileURLToPath(new URL('./docs-ui', import.meta.url));
+const docsSecurityHeaders = (req, res, next) => {
+  res.set({
+    'Content-Security-Policy':
+      "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+      "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    'X-Frame-Options': 'DENY',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+  });
+  next();
+};
+
 app.use('/app', (req, res, next) => {
   res.set({
     'Content-Security-Policy':
@@ -45,6 +58,11 @@ app.use('/app', (req, res, next) => {
   next();
 });
 app.use('/app', express.static(fileURLToPath(new URL('./client-ui', import.meta.url))));
+
+app.get('/', docsSecurityHeaders, (req, res) => {
+  res.sendFile(`${docsDirectory}/index.html`);
+});
+app.use('/docs', docsSecurityHeaders, express.static(docsDirectory));
 
 // Dashboard: only exists when ADMIN_PASSWORD is set
 if (config.admin.password) {

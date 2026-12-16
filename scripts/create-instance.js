@@ -28,7 +28,7 @@ try {
   console.log(`  API key: ${apiKey}`);
   console.log('\nSave the key now. It is not stored and cannot be shown again.\n');
 } catch (err) {
-  console.error(err.code === 'ER_DUP_ENTRY' ? `Instance id "${id}" already exists` : err.message);
+  console.error(err.code === '23505' ? `Instance id "${id}" already exists` : err.message);
   process.exitCode = 1;
 } finally {
   await pool.end();

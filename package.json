@@ -19,7 +19,7 @@
     "dotenv": "latest",
     "express": "latest",
     "express-rate-limit": "latest",
-    "mysql2": "latest",
+    "pg": "latest",
     "pino": "latest",
     "qrcode": "latest",
     "zod": "latest"

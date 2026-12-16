@@ -41,7 +41,7 @@ export const adminService = {
     try {
       await instanceRepository.create({ id: instanceId, apiKeyHash: hashApiKey(apiKey), name, status });
     } catch (err) {
-      if (err.code === 'ER_DUP_ENTRY') throw new AppError('An instance with this id already exists', 409);
+      if (err.code === '23505') throw new AppError('An instance with this id already exists', 409);
       throw err;
     }
     await startInstance(instanceId);
