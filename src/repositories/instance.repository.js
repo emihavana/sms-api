@@ -2,10 +2,10 @@ import { pool } from '../db/pool.js';
 
 // Parameterized queries prevent SQL injection.
 export const instanceRepository = {
-  async create({ id, apiKeyHash, name, webhookUrl = null, status = 'created' }) {
+  async create({ id, apiKeyHash, name, webhookUrl = null, status = 'created', ownerUserId = null }) {
     await pool.query(
-      'INSERT INTO instances (id, api_key_hash, name, webhook_url, status) VALUES ($1, $2, $3, $4, $5)',
-      [id, apiKeyHash, name, webhookUrl, status]
+      'INSERT INTO instances (id, api_key_hash, name, webhook_url, status, owner_user_id) VALUES ($1, $2, $3, $4, $5, $6)',
+      [id, apiKeyHash, name, webhookUrl, status, ownerUserId]
     );
   },
 
@@ -15,6 +15,25 @@ export const instanceRepository = {
     const { rows } = await pool.query(
       'SELECT id, name, webhook_url AS "webhookUrl" FROM instances WHERE api_key_hash = $1',
       [hash]
+    );
+    return rows[0] ?? null;
+  },
+
+  async findByOwnerUserId(ownerUserId) {
+    const { rows } = await pool.query(
+      'SELECT id, name, webhook_url AS "webhookUrl" FROM instances WHERE owner_user_id = $1',
+      [ownerUserId]
+    );
+    return rows[0] ?? null;
+  },
+
+  async claimByApiKeyHash(hash, ownerUserId) {
+    const { rows } = await pool.query(
+      `UPDATE instances
+       SET owner_user_id = $2
+       WHERE api_key_hash = $1 AND owner_user_id IS NULL
+       RETURNING id, name, webhook_url AS "webhookUrl"`,
+      [hash, ownerUserId]
     );
     return rows[0] ?? null;
   },

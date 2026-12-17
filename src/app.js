@@ -5,6 +5,7 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 import v2Routes from './routes/v2.js';
 import adminRoutes from './routes/admin.js';
 import signupRoutes from './routes/signup.js';
+import accountRoutes from './routes/account.js';
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.get('/health', (req, res) => {
 
 app.use('/api/v2', v2Routes);
 app.use('/api/signup', signupRoutes);
+app.use('/api/account', accountRoutes);
 
 const docsDirectory = fileURLToPath(new URL('./docs-ui', import.meta.url));
 const docsSecurityHeaders = (req, res, next) => {

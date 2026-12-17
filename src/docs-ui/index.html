@@ -25,6 +25,7 @@
       <a href="#overview">Overview</a>
       <a href="#getting-started">Getting started</a>
       <a href="#authentication">Authentication</a>
+      <a href="#account-access">Account signup and login</a>
       <a href="#base-url">Base URL</a>
       <a href="#phone-format">Phone number format</a>
       <a href="#endpoints">Endpoints</a>
@@ -51,20 +52,44 @@
     <section id="getting-started">
       <h2>Getting started</h2>
       <ol>
-        <li>Open <a href="/app/">/app/</a> and create an account, or sign in with an existing API key.</li>
-        <li>Save the API key when it is shown. It is the only plain copy supplied by signup.</li>
+        <li>Open <a href="/app/">/app/</a> and sign up with your email and password, or sign in to an existing account.</li>
+        <li>Create a WhatsApp instance or claim an unowned existing instance with its API key.</li>
+        <li>Save a newly generated API key for your own server-to-server API calls.</li>
         <li>Scan the displayed QR code from WhatsApp under Linked Devices → Link a device.</li>
-        <li>Send requests to <code>/api/v2/</code> using the key in the <code>Authorization</code> header.</li>
       </ol>
     </section>
 
     <section id="authentication">
       <h2>Authentication</h2>
-      <p>Every endpoint in this section requires a Bearer API key.</p>
+      <p>API clients authenticate with a Bearer API key. The signed-in account portal uses its secure session cookie.</p>
       <div class="code-wrap">
         <pre><code data-no-origin>Authorization: Bearer wa_YOUR_API_KEY</code></pre>
         <button class="copy-button" type="button">Copy</button>
       </div>
+    </section>
+
+    <section id="account-access">
+      <h2>Account signup and login</h2>
+      <p>Account signup is controlled by the server's signup settings. No email verification or password-reset flow is configured. Passwords are stored as derived hashes; browser login uses an HttpOnly session cookie. API keys remain available for server-to-server requests.</p>
+      <h3>POST /api/signup</h3>
+      <p>Create a user account. Provide <code>code</code> only when an invite code is configured; <code>accept</code> must be <code>true</code>.</p>
+      <div class="code-wrap"><pre><code data-no-origin>{
+  "name": "Example User",
+  "email": "user@example.com",
+  "password": "a-long-password-at-least-12-characters",
+  "accept": true
+}</code></pre><button class="copy-button" type="button">Copy</button></div>
+      <p>Success: <code>{ "success": true, "user": { "id": "...", "email": "...", "name": "..." } }</code>; the response sets the login cookie.</p>
+      <h3>POST /api/account/login</h3>
+      <p>Accepts <code>{ "email": "user@example.com", "password": "..." }</code>. On success, sets the same session cookie.</p>
+      <h3>GET /api/account/session</h3>
+      <p>Returns the signed-in user and their instance, or <code>null</code> if the account has not connected one.</p>
+      <h3>POST /api/account/instance</h3>
+      <p>For a signed-in account without an instance, accepts <code>{ "name": "Example instance" }</code>, creates one, and returns its API key once.</p>
+      <h3>POST /api/account/claim-instance</h3>
+      <p>For a signed-in account without an instance, accepts <code>{ "apiKey": "wa_YOUR_API_KEY" }</code> to claim an unowned existing instance. The API key remains valid for API use. An instance can only be claimed once.</p>
+      <h3>POST /api/account/logout</h3>
+      <p>Revokes the current login session and clears its cookie.</p>
     </section>
 
     <section id="base-url">
@@ -97,7 +122,7 @@
   "status": "connected",
   "phone": "254700000000"
 }</code></pre><button class="copy-button" type="button">Copy</button></div>
-        <p><strong>Possible errors:</strong> 401 invalid or missing API key; 404 instance not found.</p>
+        <p><strong>Possible errors:</strong> 401 invalid or missing API key/session; 404 instance not found.</p>
       </article>
 
       <article class="endpoint" id="get-qr">
@@ -116,7 +141,7 @@
   "connected": true
 }</code></pre><button class="copy-button" type="button">Copy</button></div>
         <p><code>qr</code> can be <code>null</code> briefly while the socket starts. Poll every few seconds.</p>
-        <p><strong>Possible errors:</strong> 401 invalid or missing API key; 404 instance not found.</p>
+        <p><strong>Possible errors:</strong> 401 invalid or missing API key/session; 404 instance not found.</p>
       </article>
 
       <article class="endpoint" id="post-send-text">
@@ -130,7 +155,7 @@
         <div class="code-wrap"><pre><code data-origin>{ "to": "254700000000", "message": "Hello" }</code></pre><button class="copy-button" type="button">Copy</button></div>
         <h4>Example success response</h4>
         <div class="code-wrap"><pre><code data-no-origin>{ "success": true, "id": "3EB0..." }</code></pre><button class="copy-button" type="button">Copy</button></div>
-        <p><strong>Possible errors:</strong> 401 missing or invalid key; 409 instance not connected; 422 invalid request or phone number; 429 rate limit or queue cap; 502 send failed.</p>
+        <p><strong>Possible errors:</strong> 401 missing or invalid key/session; 409 instance not connected; 422 invalid request or phone number; 429 rate limit or queue cap; 502 send failed.</p>
       </article>
 
       <article class="endpoint" id="post-send-media">
@@ -162,7 +187,7 @@
 }</code></pre><button class="copy-button" type="button">Copy</button></div>
         <h4>Success response</h4>
         <div class="code-wrap"><pre><code data-no-origin>{ "success": true, "id": "3EB0..." }</code></pre><button class="copy-button" type="button">Copy</button></div>
-        <p><strong>Possible errors:</strong> 401 missing or invalid key; 409 instance not connected; 413 JSON or media file too large; 422 invalid source, URL, base64, validation, or phone number; 429 rate limit or queue cap; 502 send failed.</p>
+        <p><strong>Possible errors:</strong> 401 missing or invalid key/session; 409 instance not connected; 413 JSON or media file too large; 422 invalid source, URL, base64, validation, or phone number; 429 rate limit or queue cap; 502 send failed.</p>
       </article>
 
       <article class="endpoint" id="post-check-number">
@@ -175,7 +200,7 @@
         <div class="code-wrap"><pre><code data-no-origin>{ "number": "254700000000" }</code></pre><button class="copy-button" type="button">Copy</button></div>
         <h4>Success response</h4>
         <div class="code-wrap"><pre><code data-no-origin>{ "success": true, "number": "254700000000", "exists": true }</code></pre><button class="copy-button" type="button">Copy</button></div>
-        <p><strong>Possible errors:</strong> 401 missing or invalid key; 409 instance not connected; 422 invalid number or missing field; 429 rate limit; 502 check failed.</p>
+        <p><strong>Possible errors:</strong> 401 missing or invalid key/session; 409 instance not connected; 422 invalid number or missing field; 429 rate limit; 502 check failed.</p>
       </article>
 
       <article class="endpoint" id="post-logout">
@@ -183,7 +208,7 @@
         <p>Unlinks the number and deletes the saved session. The instance restarts so the same key can link a new number.</p>
         <h4>Success response</h4>
         <div class="code-wrap"><pre><code data-no-origin>{ "success": true, "message": "Logged out" }</code></pre><button class="copy-button" type="button">Copy</button></div>
-        <p><strong>Possible errors:</strong> 401 missing or invalid key; 404 instance not found.</p>
+        <p><strong>Possible errors:</strong> 401 missing or invalid key/session; 404 instance not found.</p>
       </article>
 
       <article class="endpoint" id="delete-instance">
@@ -191,7 +216,7 @@
         <p>Permanently removes the authenticated instance, WhatsApp session, and associated message log.</p>
         <h4>Success response</h4>
         <div class="code-wrap"><pre><code data-no-origin>{ "success": true }</code></pre><button class="copy-button" type="button">Copy</button></div>
-        <p><strong>Possible errors:</strong> 401 missing or invalid key; 404 instance not found.</p>
+        <p><strong>Possible errors:</strong> 401 missing or invalid key/session; 404 instance not found.</p>
       </article>
     </section>
 
@@ -200,7 +225,7 @@
       <p>Errors use the JSON shape <code>{ "error": "message" }</code>.</p>
       <div class="table-wrap"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
         <tr><td>400</td><td>Invalid JSON body</td></tr>
-        <tr><td>401</td><td>Missing or invalid API key</td></tr>
+        <tr><td>401</td><td>Missing or invalid API key or account session</td></tr>
         <tr><td>404</td><td>Unknown route or instance</td></tr>
         <tr><td>409</td><td>Instance is not connected to WhatsApp</td></tr>
         <tr><td>413</td><td>Payload or media file too large</td></tr>

@@ -48,11 +48,13 @@
             </svg>
           </span>
           <h2 class="text-xl font-semibold text-white">Sign in</h2>
-          <p class="mt-1 text-sm text-slate-400">Use the API key saved when your account was created.</p>
+          <p class="mt-1 text-sm text-slate-400">Sign in with your email and password.</p>
         </div>
-        <label for="apiKeyInput" class="text-sm font-medium text-slate-300">API key</label>
-        <input id="apiKeyInput" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-400/60 focus:ring-4 focus:ring-emerald-400/10" type="password" autocomplete="off" placeholder="Paste your API key" required>
-        <button class="mt-5 w-full rounded-xl bg-emerald-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 focus:outline-none focus:ring-4 focus:ring-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Continue with API key</button>
+        <label for="signInEmail" class="text-sm font-medium text-slate-300">Email</label>
+        <input id="signInEmail" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-400/60 focus:ring-4 focus:ring-emerald-400/10" type="email" autocomplete="email" maxlength="254" required>
+        <label for="signInPassword" class="mt-4 block text-sm font-medium text-slate-300">Password</label>
+        <input id="signInPassword" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-400/60 focus:ring-4 focus:ring-emerald-400/10" type="password" autocomplete="current-password" maxlength="128" required>
+        <button class="mt-5 w-full rounded-xl bg-emerald-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 focus:outline-none focus:ring-4 focus:ring-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Sign in</button>
         <p id="signInError" class="mt-3 min-h-5 text-sm text-rose-300" role="alert"></p>
       </form>
 
@@ -68,6 +70,11 @@
         </div>
         <label for="signupName" class="text-sm font-medium text-slate-300">Your name</label>
         <input id="signupName" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-400/60 focus:ring-4 focus:ring-emerald-400/10" placeholder="e.g. Alex Morgan" maxlength="100" required>
+        <label for="signupEmail" class="mt-4 block text-sm font-medium text-slate-300">Email</label>
+        <input id="signupEmail" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-400/60 focus:ring-4 focus:ring-emerald-400/10" type="email" autocomplete="email" maxlength="254" required>
+        <label for="signupPassword" class="mt-4 block text-sm font-medium text-slate-300">Password</label>
+        <input id="signupPassword" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-400/60 focus:ring-4 focus:ring-emerald-400/10" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <p class="mt-1 text-xs text-slate-500">Use at least 12 characters.</p>
         <div id="inviteCodeField" class="mt-4" hidden>
           <label for="inviteCode" class="text-sm font-medium text-slate-300">Invite code</label>
           <input id="inviteCode" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-400/60 focus:ring-4 focus:ring-emerald-400/10" placeholder="Enter your invite code" autocomplete="off">
@@ -76,7 +83,7 @@
           <input id="signupAccept" class="mt-0.5 h-4 w-4 shrink-0 accent-emerald-400" type="checkbox" required>
           <span>I understand this uses an unofficial method, my number can be banned, and I will only message people who expect it.</span>
         </label>
-        <button class="mt-5 w-full rounded-xl bg-emerald-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 focus:outline-none focus:ring-4 focus:ring-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Create account</button>
+        <button class="mt-5 w-full rounded-xl bg-emerald-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 focus:outline-none focus:ring-4 focus:ring-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Sign up</button>
         <p id="signupError" class="mt-3 min-h-5 text-sm text-rose-300" role="alert"></p>
       </form>
     </section>
@@ -90,7 +97,7 @@
         </span>
         <div>
           <h2 class="text-lg font-semibold text-white">Save your API key now</h2>
-          <p class="mt-1 text-sm leading-6 text-slate-300">This key is shown only once. Store it somewhere safe before dismissing this box.</p>
+          <p class="mt-1 text-sm leading-6 text-slate-300">This API key is shown once for programmatic API requests. The portal uses your email and password.</p>
         </div>
       </div>
       <code id="newApiKey" class="mt-5 block break-all rounded-xl border border-white/10 bg-slate-950/80 p-4 font-mono text-sm leading-6 text-emerald-200 selection:bg-emerald-400/30"></code>
@@ -99,6 +106,25 @@
         <button id="savedKeyButton" class="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-white/20" type="button">I saved it</button>
       </div>
       <p id="keyMessage" class="mt-3 min-h-5 text-sm text-amber-100/80" role="status"></p>
+    </section>
+
+    <section id="instanceSetupView" class="grid gap-5 lg:grid-cols-2" hidden>
+      <form id="createInstanceForm" class="rounded-2xl border border-white/10 bg-slate-900/80 p-6 shadow-2xl shadow-black/20 sm:p-8">
+        <h2 class="text-xl font-semibold text-white">Create a WhatsApp instance</h2>
+        <p class="mt-1 text-sm leading-6 text-slate-400">Create a new instance and link a number by scanning its QR code.</p>
+        <label for="instanceName" class="mt-5 block text-sm font-medium text-slate-300">Instance name</label>
+        <input id="instanceName" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-400/60 focus:ring-4 focus:ring-emerald-400/10" maxlength="100" required>
+        <button class="mt-5 w-full rounded-xl bg-emerald-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Create instance</button>
+      </form>
+
+      <form id="claimInstanceForm" class="rounded-2xl border border-white/10 bg-slate-900/80 p-6 shadow-2xl shadow-black/20 sm:p-8">
+        <h2 class="text-xl font-semibold text-white">Connect an existing instance</h2>
+        <p class="mt-1 text-sm leading-6 text-slate-400">Claim an unowned instance using its existing API key. The key stays valid for API use.</p>
+        <label for="claimApiKey" class="mt-5 block text-sm font-medium text-slate-300">Existing API key</label>
+        <input id="claimApiKey" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-400/60 focus:ring-4 focus:ring-emerald-400/10" type="password" autocomplete="off" required>
+        <button class="mt-5 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-medium text-slate-200 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Claim instance</button>
+      </form>
+      <p id="instanceSetupError" class="lg:col-span-2 min-h-5 text-sm text-rose-300" role="alert"></p>
     </section>
 
     <section id="appView" class="space-y-5" hidden>
@@ -144,9 +170,9 @@
       <div class="flex flex-col gap-4 rounded-2xl border border-rose-400/15 bg-rose-400/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
           <h2 class="text-sm font-semibold text-rose-100">Delete account</h2>
-          <p class="mt-1 text-sm text-slate-400">Permanently remove your account, linked session, and message log.</p>
+          <p class="mt-1 text-sm text-slate-400">Permanently remove this WhatsApp instance, linked session, and message log. Your sign-in remains active.</p>
         </div>
-        <button id="deleteAccountButton" class="shrink-0 rounded-xl border border-rose-300/30 px-4 py-2.5 text-sm font-semibold text-rose-200 transition hover:border-rose-300/50 hover:bg-rose-400/10 focus:outline-none focus:ring-2 focus:ring-rose-300/30 disabled:cursor-not-allowed disabled:opacity-50" type="button">Delete my account</button>
+        <button id="deleteAccountButton" class="shrink-0 rounded-xl border border-rose-300/30 px-4 py-2.5 text-sm font-semibold text-rose-200 transition hover:border-rose-300/50 hover:bg-rose-400/10 focus:outline-none focus:ring-2 focus:ring-rose-300/30 disabled:cursor-not-allowed disabled:opacity-50" type="button">Delete instance</button>
       </div>
     </section>
   </main>

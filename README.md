@@ -15,15 +15,15 @@ npm run build:css
 npm run dev
 ```
 
-Use `npm start` for production. Existing MySQL data is not migrated automatically.
+Use `npm start` for production. Existing MySQL data is not migrated automatically. Existing unowned instances can be claimed once from `/app/` using their API key.
 
 ## Pages and API
 
 - `/` and `/docs/` - API documentation
-- `/app/` - account signup, API-key login, and WhatsApp linking
+- `/app/` - email/password signup/login, then create an instance or claim one using its API key
 - `/admin/` - admin dashboard when configured
 - API reference: [/docs/](/docs/)
 
 ## Security and known limits
 
-Keep API keys and `auth/` session files private; back up both the PostgreSQL database and `auth/`. Use HTTPS for public deployments. Baileys is unofficial, and incoming WhatsApp LID sender IDs are not reliably normalized to phone numbers.
+Website sessions use an HttpOnly cookie and expire after 14 days. API keys remain for server-to-server requests. Passwords are hashed; email verification and password reset are not provided. Keep keys and `auth/` session files private, and back up both PostgreSQL and `auth/`. Use HTTPS publicly. Baileys is unofficial, and incoming WhatsApp LID sender IDs are not reliably normalized to phone numbers.

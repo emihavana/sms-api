@@ -3,18 +3,15 @@ const API_BASE = '/api';
 let pollTimer = null;
 let polling = false;
 
-async function request(method, path, body, authenticated = false) {
+async function request(method, path, body) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (authenticated) {
-    const key = sessionStorage.getItem('apiKey');
-    if (key) headers.Authorization = `Bearer ${key}`;
-  }
 
   const response = await fetch(`${API_BASE}${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: 'same-origin',
     cache: 'no-store',
   });
   let data;
@@ -24,43 +21,69 @@ async function request(method, path, body, authenticated = false) {
     throw new Error('The server returned an invalid response');
   }
   if (!response.ok) {
-    if (response.status === 401 && authenticated) signOut();
-    throw new Error(data.error || 'Request failed');
+    const error = new Error(data.error || 'Request failed');
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
 
+function stopPolling() {
+  clearInterval(pollTimer);
+  pollTimer = null;
+}
+
 function showSignedOut() {
+  stopPolling();
   $('signedOutView').hidden = false;
+  $('instanceSetupView').hidden = true;
   $('appView').hidden = true;
   $('signOutButton').hidden = true;
 }
 
-function showSignedIn() {
+function showSignedIn(account) {
   $('signedOutView').hidden = true;
-  $('appView').hidden = false;
   $('signOutButton').hidden = false;
-  clearInterval(pollTimer);
+  if (!account.instance) {
+    stopPolling();
+    $('instanceSetupView').hidden = false;
+    $('appView').hidden = true;
+    return;
+  }
+
+  $('instanceSetupView').hidden = true;
+  $('instanceSetupError').textContent = '';
+  $('appView').hidden = false;
+  stopPolling();
   pollConnection();
   pollTimer = setInterval(pollConnection, 3000);
 }
 
-function signOut() {
-  sessionStorage.removeItem('apiKey');
-  clearInterval(pollTimer);
-  pollTimer = null;
-  $('newApiKey').textContent = '';
-  $('keyView').hidden = true;
-  showSignedOut();
+async function loadAccount() {
+  const account = await request('GET', '/account/session');
+  showSignedIn(account);
+  return account;
+}
+
+async function signOut() {
+  try {
+    await request('POST', '/account/logout');
+    $('newApiKey').textContent = '';
+    $('keyView').hidden = true;
+    $('signInPassword').value = '';
+    showSignedOut();
+  } catch (error) {
+    $('signInError').textContent = error.message;
+  }
 }
 
 async function pollConnection() {
-  if (polling || !sessionStorage.getItem('apiKey')) return;
+  if (polling) return;
   polling = true;
   try {
     const [instance, qr] = await Promise.all([
-      request('GET', '/v2/instance', undefined, true),
-      request('GET', '/v2/qr', undefined, true),
+      request('GET', '/v2/instance'),
+      request('GET', '/v2/qr'),
     ]);
     $('connectionStatus').textContent = instance.connected
       ? `Connected${instance.phone ? `: ${instance.phone}` : ''}`
@@ -77,6 +100,12 @@ async function pollConnection() {
     }
   } catch (error) {
     $('appError').textContent = error.message;
+    if (error.status === 401) {
+      $('newApiKey').textContent = '';
+      $('keyView').hidden = true;
+      showSignedOut();
+      $('signInError').textContent = 'Your session expired. Sign in again.';
+    }
   } finally {
     polling = false;
   }
@@ -94,18 +123,33 @@ async function initialize() {
     $('signInError').textContent = `Could not load signup options: ${error.message}`;
   }
 
-  if (sessionStorage.getItem('apiKey')) showSignedIn();
-  else showSignedOut();
+  try {
+    await loadAccount();
+  } catch (error) {
+    showSignedOut();
+    if (!error.message.includes('Sign in required')) {
+      $('signInError').textContent = error.message;
+    }
+  }
 }
 
-$('signInForm').addEventListener('submit', (event) => {
+$('signInForm').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const key = $('apiKeyInput').value.trim();
-  if (!key) return;
-  sessionStorage.setItem('apiKey', key);
-  $('apiKeyInput').value = '';
+  const button = $('signInForm').querySelector('button[type="submit"]');
+  button.disabled = true;
   $('signInError').textContent = '';
-  showSignedIn();
+  try {
+    await request('POST', '/account/login', {
+      email: $('signInEmail').value,
+      password: $('signInPassword').value,
+    });
+    $('signInPassword').value = '';
+    await loadAccount();
+  } catch (error) {
+    $('signInError').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
 });
 
 $('signupForm').addEventListener('submit', async (event) => {
@@ -116,17 +160,51 @@ $('signupForm').addEventListener('submit', async (event) => {
   try {
     const body = {
       name: $('signupName').value,
+      email: $('signupEmail').value,
+      password: $('signupPassword').value,
       accept: $('signupAccept').checked,
     };
     if (!$('inviteCodeField').hidden) body.code = $('inviteCode').value;
-    const { apiKey } = await request('POST', '/signup', body);
-    $('newApiKey').textContent = apiKey;
-    $('keyView').hidden = false;
-    sessionStorage.setItem('apiKey', apiKey);
-    showSignedIn();
-    $('keyView').scrollIntoView({ behavior: 'smooth' });
+    await request('POST', '/signup', body);
+    $('signupPassword').value = '';
+    await loadAccount();
   } catch (error) {
     $('signupError').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('createInstanceForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = $('createInstanceForm').querySelector('button[type="submit"]');
+  button.disabled = true;
+  $('instanceSetupError').textContent = '';
+  try {
+    const result = await request('POST', '/account/instance', { name: $('instanceName').value });
+    $('newApiKey').textContent = result.apiKey;
+    $('keyView').hidden = false;
+    $('instanceName').value = '';
+    await loadAccount();
+    $('keyView').scrollIntoView({ behavior: 'smooth' });
+  } catch (error) {
+    $('instanceSetupError').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('claimInstanceForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = $('claimInstanceForm').querySelector('button[type="submit"]');
+  button.disabled = true;
+  $('instanceSetupError').textContent = '';
+  try {
+    await request('POST', '/account/claim-instance', { apiKey: $('claimApiKey').value });
+    $('claimApiKey').value = '';
+    await loadAccount();
+  } catch (error) {
+    $('instanceSetupError').textContent = error.message;
   } finally {
     button.disabled = false;
   }
@@ -157,7 +235,7 @@ $('sendForm').addEventListener('submit', async (event) => {
     const result = await request('POST', '/v2/send-text', {
       to: $('recipient').value,
       message: $('message').value,
-    }, true);
+    });
     $('sendResult').textContent = `Message sent. ID: ${result.id}`;
   } catch (error) {
     $('sendResult').textContent = error.message;
@@ -169,7 +247,7 @@ $('sendForm').addEventListener('submit', async (event) => {
 $('unlinkButton').addEventListener('click', async () => {
   if (!confirm('Unlink your WhatsApp number? You will need to scan a QR code to link it again.')) return;
   try {
-    await request('POST', '/v2/logout', {}, true);
+    await request('POST', '/v2/logout', {});
     $('appError').textContent = '';
     $('connectionStatus').textContent = 'Unlinked. Waiting for a new QR code.';
     await pollConnection();
@@ -179,12 +257,12 @@ $('unlinkButton').addEventListener('click', async () => {
 });
 
 $('deleteAccountButton').addEventListener('click', async () => {
-  if (!confirm('Delete your account, WhatsApp session, and message log? This cannot be undone.')) return;
+  if (!confirm('Delete this WhatsApp instance, linked session, and message log? Your sign-in remains active.')) return;
   const button = $('deleteAccountButton');
   button.disabled = true;
   try {
-    await request('DELETE', '/v2/instance', undefined, true);
-    signOut();
+    await request('DELETE', '/v2/instance');
+    await loadAccount();
   } catch (error) {
     $('appError').textContent = error.message;
   } finally {

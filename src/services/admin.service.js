@@ -35,13 +35,21 @@ export const adminService = {
   },
 
   // Creates the row, then starts the socket right away, so no restart is needed
-  async create({ name, id, status = 'created' }) {
+  async create({ name, id, status = 'created', ownerUserId = null }) {
     const instanceId = id || crypto.randomBytes(6).toString('hex');
     const apiKey = generateApiKey();
     try {
-      await instanceRepository.create({ id: instanceId, apiKeyHash: hashApiKey(apiKey), name, status });
+      await instanceRepository.create({
+        id: instanceId,
+        apiKeyHash: hashApiKey(apiKey),
+        name,
+        status,
+        ownerUserId,
+      });
     } catch (err) {
-      if (err.code === '23505') throw new AppError('An instance with this id already exists', 409);
+      if (err.code === '23505' && err.constraint === 'instances_pkey') {
+        throw new AppError('An instance with this id already exists', 409);
+      }
       throw err;
     }
     await startInstance(instanceId);
