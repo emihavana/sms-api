@@ -20,7 +20,11 @@ export const errorHandler = (err, req, res, next) => {
     return res.status(413).json({ error: 'Payload too large' });
   }
 
-  // Unknown error: log the message only, never send internals to the client
-  logger.error({ err: err.message }, 'Unhandled error');
+  // Unknown error: the stack goes to the server log only, so you can see
+  // which file and line failed. The client still gets a generic message.
+  logger.error(
+    { err: err.message, code: err.code, stack: err.stack },
+    'Unhandled error'
+  );
   res.status(500).json({ error: 'Internal server error' });
 };
