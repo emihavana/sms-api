@@ -14,7 +14,7 @@ export const accountController = {
 
   async login(req, res) {
     const result = await accountService.login(req.body);
-    setSessionCookie(res, result.token);
+    setSessionCookie(req, res, token);
     res.json({ success: true, user: result.user });
   },
 
